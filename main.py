@@ -44,7 +44,7 @@ def ev(b):
   elif p==3:s-=100+M[31-i]
   elif p==4:s-=160+K[i]
  return s
-T={};O={};ND=[0];BG=[9000]
+T={};O={};ND=[0];BG=[6000]
 def sr(b,s,dep,al,be,qd):
  ND[0]+=1
  if ND[0]>BG[0]:raise TimeoutError
@@ -61,7 +61,8 @@ def sr(b,s,dep,al,be,qd):
   return v
  k=(b,s,dep);v=T.get(k)
  if v is not None:return v
- best=-10**9;bp=None;mv.sort(key=lambda x:(x[0]!=O.get((b,s)),abs(R[x[0][1]]-R[x[0][0]])!=2,-len(x[0])))
+ best=-10**9;bp=None
+ if len(mv)>1:mv.sort(key=lambda x:(x[0]!=O.get((b,s)),abs(R[x[0][1]]-R[x[0][0]])!=2,-len(x[0])))
  for pa,nb in mv:
   w=-sr(nb,1-s,dep-1,-be,-al,0)
   if w>best:best=w;bp=pa
@@ -70,10 +71,11 @@ def sr(b,s,dep,al,be,qd):
  T[k]=best
  if bp:O[(b,s)]=bp
  return best
-def ch(b,s):
+def ch(b,s,nc):
  rt=gen(b,s)
  if len(rt)==1:return rt[0][0]
- np=sum(x>0 for x in b);BG[0]=9000 if np>=20 else 12000 if np>=12 else 18000
+ np=sum(x>0 for x in b);BG[0]=6000 if np>=20 else 8000 if np>=12 else 12000
+ if nc>=32:BG[0]//=2
  if len(T)>150000:T.clear();O.clear()
  best=rt[0][0]
  for d in range(2,13):
@@ -94,7 +96,7 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   ps=g["position"].split();b=bytes(1 if c=="b" else 2 if c=="B" else 3 if c=="w" else 4 if c=="W" else 0 for c in ps[0]);s=0 if ps[1]=="b" else 1
-  pa=ch(b,s);mv="".join(F[C[i]]+str(R[i]+1) for i in pa)
+  pa=ch(b,s,int(ps[2]));mv="".join(F[C[i]]+str(R[i]+1) for i in pa)
   if mv not in g["legal_moves"]:
    print("WARN mismatch",pa,g["legal_moves"],file=sys.stderr);mv=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":mv})
